@@ -23,19 +23,21 @@ type
     FFieldColumns: array of Integer;
     procedure BlendAt(Index: Integer; const Color: TRGB; Alpha: Double); inline;
   public
-    // 前の画像を透明で消去する。Bufferは次のBeginFrameまで借用できる。
+    // 正の画像サイズ（px）で作業領域を確保し、出力を透明に初期化する。
     procedure BeginFrame(Width, Height: Integer);
+    // 非乗算RGBAの先頭を返す。次のBeginFrameまで借用でき、呼出側は解放しない。
     function Buffer: PPIXEL_RGBA;
     // 基準色から明部・暗部を生成し、画像の全面を描く。
     procedure Backdrop(const Color: TRGB; Form: TBackgroundForm;
       CX, CY, Time: Double; Alternate: Boolean);
     // ポリゴンは頂点順に指定する。自己交差した場合は偶奇規則で塗る。
     procedure Polygon(const Points: array of TPointF; const Color: TRGB; Alpha: Double);
-    // 0..1の濃度格子を出力サイズへ補間し、Rampの色とアルファで合成する。
+    // 各軸2点以上の濃度格子（行優先、値0..1）を補間し、RampとOpacityで画像へ合成する。
     procedure PaintScalarField(const Field: array of Single; Columns, Rows: Integer;
       const Ramp: TScalarRamp; Opacity: Double);
     // Inner=0で楕円、0<Inner<1で輪郭。Softnessは境界のぼかしを表す比率。
     procedure Oval(X, Y, RX, RY, Inner, Softness: Double; const Color: TRGB; Alpha: Double);
+    // 端点と半幅をpxで指定し、線を現在の画像に合成する。
     procedure Stroke(X1, Y1, X2, Y2, Radius: Double; const Color: TRGB; Alpha: Double);
     // 合成済みの画像全体をフェードさせる。透明ピクセルのRGBも消去する。
     procedure Fade(Value: Double);
@@ -43,6 +45,7 @@ type
     property Height: Integer read FHeight;
   end;
 
+// 16進RRGGBBを描画用の色へ変換する。Tintの混合比は0..1。
 function RGB(Value: Cardinal): TRGB;
 function Tint(const A, B: TRGB; Amount: Double): TRGB;
 

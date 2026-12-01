@@ -37,7 +37,7 @@ cmd /c 'call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat" && 
 
 ## setup
 
-- コピー元の setup を既存 ZIP を含めてそのまま複製。中のカタログ・配布スクリプト・ZIP は SYNC_WeatherFX 用。SYNC_MentalFX 用の配布設定は配布作業時に整える。
+- setup の配布スクリプトは SYNC_WeatherFX から引き継いだ。初回配布に合わせて SYNC_MentalFX 専用に更新し、カタログは v1.0.0 から開始する。配布ZIPは本体、README、ライセンス、プレビュー画像を含む。手順は setup/README.md を参照する。
 
 ## 初回検証（2026-12-01）
 

@@ -11,7 +11,7 @@ uses AviUtl2FilterTypes;
 const
   MENTALFX_REQUIRED_VERSION = 2011600;
 
-// 初回にコールバックを登録し、DLL所有のテーブルを返す。
+// 初回にコールバックを登録する。戻り値はDLL所有で、呼出側は解放しない。
 function GetMentalFXFilterTable: PFILTER_PLUGIN_TABLE;
 
 implementation
@@ -22,12 +22,13 @@ uses System.SyncObjs, System.SysUtils, Winapi.Windows, PluginFilterTable,
 type
   TMentalSession = class
   private
+    // インスタンスの描画バッファを、ホストへの転送が終わるまで保護する。
     FLock: TCriticalSection;
     FRaster: TMentalRaster;
   public
     constructor Create;
     destructor Destroy; override;
-    // ホスト情報と出力コールバックはこの呼出し中のみ借用する。
+    // ホスト情報を呼出中だけ借用し、画像を書き込んだ場合に1を返す。
     function Render(Video: PFILTER_PROC_VIDEO): Byte;
   end;
 
@@ -70,6 +71,7 @@ begin
     FRaster.BeginFrame(Width, Height);
     RenderMentalFrame(FRaster, Settings, Video^.Object_^.Frame, Video^.Object_^.FrameTotal,
       Video^.Object_^.Time, Video^.Object_^.TimeTotal, FrameSeconds);
+    // SetImageDataは画素を呼出中に転送する。借用先をフレーム間に保持させない。
     Video^.SetImageData(FRaster.Buffer, Width, Height);
     Result := 1;
   finally

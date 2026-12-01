@@ -6,10 +6,13 @@
 
 interface
 
+// Satは0..1に制限し、MixはTで線形補間、SmoothはA..B間で滑らかに0..1へ遷移する。
 function Sat(X: Double): Double; inline;
 function Mix(A, B, T: Double): Double; inline;
 function Smooth(A, B, X: Double): Double; inline;
+// 整数の識別子とシードから0以上1未満の値を返す。呼び出し順に依存しない。
 function Random01(Index, Salt: Int64; Seed: Integer): Double;
+// 同じシードの隣接格子を補間し、実数座標で連続な値を返す。
 function Noise(X, Y: Double; Seed: Integer): Double;
 
 implementation

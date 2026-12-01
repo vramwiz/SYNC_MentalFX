@@ -8,7 +8,8 @@ interface
 
 uses MentalFX_Raster, MentalFX_Settings;
 
-// Canvasは透明に初期化済みとする。Frameは0始まり、時刻値は秒。
+// 透明に初期化したCanvasへ1フレームを合成する。Frameは0始まり、時刻値は秒。
+// 前後フレームのデータを保持せず、同一の設定と時刻から同じ画像を生成する。
 procedure RenderMentalFrame(Canvas: TMentalRaster; const Settings: TMentalSettings;
   Frame, FrameTotal: Integer; Time, TimeTotal, FrameSeconds: Double);
 

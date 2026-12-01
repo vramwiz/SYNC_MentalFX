@@ -13,6 +13,7 @@ const
 
 type
   TMentalArt = record
+    // Canvasは1フレーム中だけ借用する。座標と距離はpx、Timeは速度調整済みの秒、Beatは0..1。
     Canvas: TMentalRaster;
     Mood: TMentalMood;
     Alternate: Boolean;
@@ -21,22 +22,29 @@ type
     Seed: Integer;
     // シードは状態・パターンに固定し、呼び出し順や再生履歴に依存しない。
     function Rnd(Index, Channel: Integer): Double;
+    // 初期個数に密度を掛け、描画する要素数を返す。
     function Count(Base: Integer): Integer;
+    // 540px基準の線幅と0..1の不透明度を、サイズと演出の強さに合わせて返す。
     function Width(Value: Double): Double;
     function Alpha(Value: Double): Double;
+    // 角度はラジアン。EdgePointは短辺に対する比率で画面中央の空間を空ける。
     function Around(Angle, Radius: Double): TPointF;
     function EdgePoint(Index: Integer; BreathingRoom: Double): TPointF;
+    // 補助図形は現在のCanvasに合成する。Weightは540px基準の太さ、Opacityは0..1。
     procedure Line(const A, B: TPointF; Weight: Double; const Color: TRGB; Opacity: Double);
     procedure Needle(const Tip, Tail: TPointF; Weight: Double; const Color: TRGB; Opacity: Double);
     procedure Ring(CX, CY, RX, RY, Weight: Double; const Color: TRGB; Opacity: Double);
+    // シンボルの座標と半径はpx、配置角はラジアン。輪郭の内側を塗って合成する。
     procedure Glint(CX, CY, Radius, Angle: Double; const Color: TRGB; Opacity: Double);
     procedure Star(CX, CY, Radius, Angle: Double; const Color: TRGB; Opacity: Double);
     procedure Rosette(CX, CY, Radius, Angle: Double; const Color: TRGB; Opacity: Double);
     procedure Heart(CX, CY, Radius, Tilt: Double; const Color: TRGB; Opacity: Double);
+    // Turnsの符号で巻き方向を選び、Warpで半径の揺らぎを加えて合成する。
     procedure Swirl(CX, CY, Radius, Angle, Turns, Weight, Warp: Double;
       const Color: TRGB; Opacity: Double);
   end;
 
+// 画像座標の原点・角度（ラジアン）・距離（px）から端点を返す。
 function Polar(X, Y, Angle, Radius: Double): TPointF;
 
 implementation
