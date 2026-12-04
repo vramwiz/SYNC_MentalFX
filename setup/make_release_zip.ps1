@@ -3,9 +3,9 @@
     [string]$XxhsumPath
 )
 
-# SYNC_WeatherFX/setupを継承。既存のMentalFX本番AUF2を梱包し、末尾バージョンのハッシュを更新する。
-# ビルド・ホスト起動・ネットワークへの公開は行わない。
-# Copyright (c) 2026 VRAMの魔術師 / SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 VRAMの魔術師
+# SPDX-License-Identifier: GPL-3.0-only
+# SYNC_WeatherFX/setupを継承。指定フォルダーのAUF2を梱包し、カタログの末尾バージョンのハッシュを更新する。
 $ErrorActionPreference = 'Stop'
 $packageName = 'SYNC_MentalFX'
 $projectDir = Split-Path -Parent $PSScriptRoot
@@ -66,12 +66,12 @@ try {
     }
     $version = $catalog[0].version[-1]
     $releaseDate = [datetime]::MinValue
-    if ([string]::IsNullOrWhiteSpace($version.version) -or
+    if ($version.version -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$' -or
         @($entry.version | Where-Object version -ceq $version.version).Count -ne 1 -or
         -not [datetime]::TryParseExact($version.release_date, 'yyyy-MM-dd',
             [Globalization.CultureInfo]::InvariantCulture,
             [Globalization.DateTimeStyles]::None, [ref]$releaseDate)) {
-        throw 'The last catalog version must have a unique name and a valid yyyy-MM-dd release date.'
+        throw 'The last catalog version must have a unique vX.Y.Z name and a valid yyyy-MM-dd release date.'
     }
     $pluginEntry = @($version.file | Where-Object path -ceq "{pluginsDir}/$packageName/$pluginName")
     if (@($version.file).Count -ne 1 -or $pluginEntry.Count -ne 1) {
@@ -82,8 +82,13 @@ try {
         throw 'The AUF2 XXH3_128 must be empty or contain exactly 32 hexadecimal digits.'
     }
 
-    # Hash the same AUF2 bytes that will go into the ZIP.
+    # 版とハッシュを検査したAUF2のコピーを、そのままZIPへ入れる。
     Copy-Item -LiteralPath $pluginPath -Destination $tempPlugin
+    $fileInfo = [Diagnostics.FileVersionInfo]::GetVersionInfo($tempPlugin)
+    $pluginVersion = 'v{0}.{1}.{2}' -f $fileInfo.FileMajorPart,$fileInfo.FileMinorPart,$fileInfo.FileBuildPart
+    if ($pluginVersion -cne $version.version) {
+        throw "AUF2 version $pluginVersion does not match catalog version $($version.version)."
+    }
     $hashOutput = & $XxhsumPath -H128 --tag $tempPlugin
     if ($LASTEXITCODE -ne 0 -or ($hashOutput -join "`n") -notmatch ' = ([0-9a-f]{32})\s*\z') {
         throw 'Could not calculate the AUF2 XXH3-128 hash.'
@@ -96,6 +101,7 @@ try {
         'LICENSE' = Join-Path $projectDir 'LICENSE'
         'COMPONENT_NOTICES.md' = Join-Path $projectDir 'COMPONENT_NOTICES.md'
         'Sample/mental-effects.png' = Join-Path $projectDir 'Sample\mental-effects.png'
+        'Sample/electric-current.png' = Join-Path $projectDir 'Sample\electric-current.png'
     }
     foreach ($file in $packageFiles.Values) {
         if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Package file not found: $file" }

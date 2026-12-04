@@ -1,6 +1,6 @@
 # SYNC_MentalFX の配布ZIP
 
-リリース用の SYNC_MentalFX.auf2 を用意し、カタログの対象バージョンと公開日を設定します。バッチは配布ZIPを作成し、その中のAUF2と同じバイト列のXXH3-128をカタログへ記録します。
+リリース用の SYNC_MentalFX.auf2 を用意し、カタログの対象バージョンと公開日を設定します。バッチはAUF2のファイルバージョンとカタログ末尾のバージョンを照合します。配布ZIPを作成し、収録したAUF2のXXH3-128をカタログへ記録します。
 
 ~~~bat
 setup\make_release_zip.bat

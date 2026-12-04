@@ -79,6 +79,7 @@ begin
   end;
 end;
 
+// ホスト所有のフレーム情報を借り、画像を返せたときだけ1を返す。
 function ProcVideo(Video: PFILTER_PROC_VIDEO): Byte; cdecl;
 begin
   Result := 0;
@@ -90,6 +91,7 @@ begin
   end;
 end;
 
+// オブジェクト専用の描画資源を作成し、対応する破棄コールバックまで保持する。
 function CreateEffect(EffectID: Int64): Pointer; cdecl;
 begin
   Result := nil;
@@ -100,6 +102,7 @@ begin
   end;
 end;
 
+// 作成時に返したUserDataを受け取り、オブジェクト専用の描画資源を解放する。
 procedure DestroyEffect(EffectID: Int64; UserData: Pointer); cdecl;
 begin
   try
@@ -114,7 +117,7 @@ begin
   if not TableInitialized then
   begin
     SetupPluginTable(FILTER_FLAG_VIDEO or FILTER_FLAG_INPUT or FILTER_FLAG_USERDATA,
-      '心理演出', 'SYNC', '心理演出 / SYNC_MentalFX v1.0.0', ProcVideo, nil);
+      '心理演出', 'SYNC', '心理演出 / SYNC_MentalFX v1.0.1', ProcVideo, nil);
     RegisterMentalFXParameters;
     GetPluginTable^.Func_Create := CreateEffect;
     GetPluginTable^.Func_Destroy := DestroyEffect;

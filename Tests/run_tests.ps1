@@ -4,7 +4,9 @@
     [switch]$Benchmark
 )
 
-# インストール済みの本番AUF2の描画結果を、AviUtl2を起動せずに確認する。
+# Copyright (c) 2026 VRAMの魔術師
+# SPDX-License-Identifier: GPL-3.0-only
+# 指定された本番AUF2を検査EXEで読み込み、描画結果を指定先へ出力する。
 $ErrorActionPreference = 'Stop'
 $projectDirectory = Split-Path -Parent $PSScriptRoot
 $outputDirectory = Join-Path $projectDirectory 'Win64\Verification'

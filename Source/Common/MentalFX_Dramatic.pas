@@ -465,6 +465,78 @@ begin
   end;
 end;
 
+// Aの時刻と演出中心から電流の進行位置を求め、枝と発光をフレームへ合成する。
+procedure DrawElectricCurrent(const A: TMentalArt);
+const
+  STEPS = 19;
+  BranchNodes: array[0..7] of Integer = (6,12,4,15,9,2,17,10);
+  GlowWidths: array[0..2] of Double = (28,8,2.8);
+  GlowAlpha: array[0..2] of Double = (0.24,0.70,1.0);
+var
+  Nodes: array[0..STEPS] of TPointF;
+  SegmentAlpha: array[1..STEPS] of Double;
+  Colors: array[0..2] of TRGB;
+  I, Layer, LastNode, BaseNode: Integer;
+  Phase, Head, Life, U, Bend, StepFraction, BranchGrowth, Side: Double;
+  ShortSide, Span, Direction: Double;
+  P, Q: TPointF;
+begin
+  ShortSide := Min(A.W,A.H);
+  Span := A.W+22*A.UnitSize;
+  Direction := 1;
+  if A.Alternate then Direction := -1;
+
+  // 走行位置と枝分かれを各フレームの時刻から直接求める。
+  Phase := Frac(A.Time*1.25+0.52);
+  Head := 0.10+1.73*Phase;
+  Life := Smooth(0.0,0.075,Phase)*(1-Smooth(0.72,1.0,Phase));
+  if Life <= 0 then Exit;
+
+  for I := 0 to STEPS do
+  begin
+    U := I/STEPS;
+    Bend := 0.58*(2*A.Rnd(I,21)-1)+0.42*(2*Noise(I*1.73,A.Time*18,A.Seed)-1);
+    Nodes[I] := PointF(A.X+Direction*Span*(U-0.5),
+      A.Y+ShortSide*(0.115*Bend+0.027*Sin(U*TURN*1.65+Phase*TURN)));
+  end;
+
+  for I := 0 to Min(A.Count(3),Length(BranchNodes))-1 do
+  begin
+    BaseNode := BranchNodes[I];
+    U := BaseNode/STEPS;
+    BranchGrowth := Smooth(U,U+0.16,Head);
+    if BranchGrowth <= 0 then Continue;
+    Side := 1;
+    if Odd(I) then Side := -1;
+    P := Nodes[BaseNode];
+    Q := PointF(P.X+Direction*Span*(0.09+0.09*A.Rnd(I,25))*BranchGrowth,
+      P.Y+Side*ShortSide*(0.065+0.055*A.Rnd(I,23))*BranchGrowth);
+    Bolt(A,P,Q,40+I,0.95,ShortSide*0.044*BranchGrowth,
+      Life*BranchGrowth*(0.72-0.37*Smooth(0.22,0.78,Head-U)),False);
+  end;
+
+  // 先端の線分を進行位置で切り、外側の光から白い芯まで順に合成する。
+  LastNode := Ceil(STEPS*Min(1.0,Head));
+  StepFraction := Sat(Head*STEPS-LastNode+1);
+  P := Nodes[LastNode-1];
+  Q := Nodes[LastNode];
+  Nodes[LastNode] := PointF(Mix(P.X,Q.X,StepFraction),Mix(P.Y,Q.Y,StepFraction));
+  for I := 1 to LastNode do
+    SegmentAlpha[I] := Life*(0.48+0.52*(1-Smooth(0.05,0.48,Head-I/STEPS)));
+
+  Colors[0] := A.Ink;
+  Colors[1] := Tint(A.Ink,A.Accent,0.22);
+  Colors[2] := A.Accent;
+  for Layer := 0 to High(GlowWidths) do
+    for I := 1 to LastNode do
+    begin
+      P := Nodes[I-1];
+      Q := Nodes[I];
+      A.Canvas.GlowStroke(P.X,P.Y,Q.X,Q.Y,A.Width(GlowWidths[Layer]),Colors[Layer],
+        A.Alpha(GlowAlpha[Layer]*SegmentAlpha[I]));
+    end;
+end;
+
 procedure DrawDramatic(const A: TMentalArt);
 begin
   case A.Mood of
@@ -480,6 +552,7 @@ begin
         DrawElectricity(A);
       end;
     mmPanic: DrawSlashes(A);
+    mmElectricCurrent: DrawElectricCurrent(A);
   end;
 end;
 

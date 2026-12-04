@@ -39,6 +39,8 @@ type
     procedure Oval(X, Y, RX, RY, Inner, Softness: Double; const Color: TRGB; Alpha: Double);
     // 端点と半幅をpxで指定し、線を現在の画像に合成する。
     procedure Stroke(X1, Y1, X2, Y2, Radius: Double; const Color: TRGB; Alpha: Double);
+    // 端点と半径をpxで指定し、中心線から外へ滑らかに減衰する光を合成する。
+    procedure GlowStroke(X1, Y1, X2, Y2, Radius: Double; const Color: TRGB; Alpha: Double);
     // 合成済みの画像全体をフェードさせる。透明ピクセルのRGBも消去する。
     procedure Fade(Value: Double);
     property Width: Integer read FWidth;
@@ -394,6 +396,37 @@ begin
   VY := -DX*Radius/D;
   Polygon([PointF(X1+VX,Y1+VY), PointF(X2+VX,Y2+VY),
     PointF(X2-VX,Y2-VY), PointF(X1-VX,Y1-VY)], Color, Alpha);
+end;
+
+procedure TMentalRaster.GlowStroke(X1, Y1, X2, Y2, Radius: Double;
+  const Color: TRGB; Alpha: Double);
+var
+  X, Y, L, R, T, B, Row: Integer;
+  DX, DY, InvLengthSquared, InvRadiusSquared, PX, PY, U, Coverage: Double;
+begin
+  if (Radius <= 0) or (Alpha <= 0) then Exit;
+  L := Max(0,Floor(Min(X1,X2)-Radius));
+  R := Min(FWidth-1,Ceil(Max(X1,X2)+Radius)-1);
+  T := Max(0,Floor(Min(Y1,Y2)-Radius));
+  B := Min(FHeight-1,Ceil(Max(Y1,Y2)+Radius)-1);
+  if (L > R) or (T > B) then Exit;
+
+  DX := X2-X1;
+  DY := Y2-Y1;
+  InvLengthSquared := 1/Max(1E-9,Sqr(DX)+Sqr(DY));
+  InvRadiusSquared := 1/Sqr(Radius);
+  for Y := T to B do
+  begin
+    Row := Y*FWidth;
+    PY := Y+0.5-Y1;
+    for X := L to R do
+    begin
+      PX := X+0.5-X1;
+      U := Sat((PX*DX+PY*DY)*InvLengthSquared);
+      Coverage := 1-(Sqr(PX-U*DX)+Sqr(PY-U*DY))*InvRadiusSquared;
+      if Coverage > 0 then BlendAt(Row+X,Color,Alpha*Sqr(Coverage));
+    end;
+  end;
 end;
 
 procedure TMentalRaster.Fade(Value: Double);

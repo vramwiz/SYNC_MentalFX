@@ -1,14 +1,20 @@
 # 心理演出 | SYNC_MentalFX
 
-人物の背後に、漫画・アニメ調の心理描写を加える AviUtl2 用メディアオブジェクトです。喜びから絶望、決意、呆然まで24種類の心理状態を選べます。各状態に2つのアニメーションパターンがあります。
+人物の背後に、漫画・アニメ調の心理描写を加える AviUtl2 用メディアオブジェクトです。喜び、絶望、決意、電流など25種類の演出を選べます。各演出に2つのアニメーションパターンがあります。
 
 ![心理演出24種類のプレビュー](Sample/mental-effects.png)
+
+## v1.0.1 の新演出「電流が走る」
+
+青白く光る電流が、枝分かれしながら画面を横切ります。「心理状態」で「電流が走る」を選ぶと、パターン1では左から右、パターン2では右から左に流れます。人物や映像の上に重ねるときは「背景表示」をオフにします。「演出中心Y」で高さ、「密度」で枝の数を調整できます。
+
+![背景ありで画面を横切る青白い電流](Sample/electric-current.png)
 
 ## インストール
 
 Windows 64ビット版の AviUtl2 2.1.16 以降に対応します。
 
-1. [v1.0.0 の配布ZIP](https://github.com/vramwiz/SYNC_MentalFX/releases/download/v1.0.0/SYNC_MentalFX.zip)をダウンロードし、展開します。
+1. [v1.0.1 の配布ZIP](https://github.com/vramwiz/SYNC_MentalFX/releases/download/v1.0.1/SYNC_MentalFX.zip)をダウンロードし、展開します。
 2. AviUtl2を閉じ、展開した `SYNC_MentalFX` フォルダーを `C:\ProgramData\aviutl2\Plugin\` に入れます。
 3. AviUtl2を起動します。更新時は同名のフォルダーを入れ替えます。削除時はそのフォルダーを取り除きます。
 
@@ -42,7 +48,8 @@ Windows 64ビット版の AviUtl2 2.1.16 以降に対応します。
 | 不安 | 黒いモヤと揺れる線 | 狂気 | 歪んで回転する黒い渦 |
 | 恐怖 | 忍び寄る影と黒い霧 | 無気力 | ゆっくり漂う無彩色の帯 |
 | 絶望 | 周囲から狭まる影 | 呆然 | 縁から伸びる霜と静まる氷片 |
+| 電流が走る | 青白く枝分かれする電流が横切る。パターン1は左から右、2は右から左 | | |
 
 ## ライセンス
 
-Copyright © 2026 VRAMの魔術師。心理演出本体と自作のDelphi用SDKは GPL-3.0-only です。 [ライセンス全文](LICENSE) · [共通基盤の著作権と配布版のソースコード](COMPONENT_NOTICES.md)
+Copyright © 2026 VRAMの魔術師。心理演出本体と付属のDelphi用SDKは GNU General Public License v3.0（GPL-3.0-only）で配布します。[ライセンス全文](LICENSE) · [著作権表示と対応ソースコード](COMPONENT_NOTICES.md)

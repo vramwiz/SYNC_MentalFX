@@ -310,9 +310,34 @@ begin
   Density^.Value := 100;
 end;
 
+procedure TestElectricCurrentMotion;
+var
+  Pass, Direction: Integer;
+  Early, Late: TPixels;
+begin
+  Scene.Width := 640;
+  Scene.Height := 360;
+  MoodItem^.Value := Ord(mmElectricCurrent);
+  Background^.Value := 0;
+  for Pass := 1 to MENTAL_PATTERN_COUNT do
+  begin
+    Pattern^.Value := Pass;
+    Direction := 3-2*Pass;
+    Early := Draw(14);
+    Late := Draw(20);
+    Check((Coverage(Early)>0) and (Coverage(Late)>Coverage(Early)),
+      'Electric current did not extend across the frame');
+    Check(Direction*(CenterOfAlpha(Late)-CenterOfAlpha(Early))>Scene.Width*0.17,
+      'Electric current swept in the wrong direction');
+    Speed^.Value := 0;
+    Check(Equal(Draw(14),Draw(20)),'Zero speed still moves the electric current');
+    Speed^.Value := 100;
+  end;
+end;
+
 procedure Benchmark;
 const
-  Moods: array[0..3] of TMentalMood = (mmJoy,mmRelief,mmDespair,mmShock);
+  Moods: array[0..4] of TMentalMood = (mmJoy,mmRelief,mmDespair,mmShock,mmElectricCurrent);
 var
   M: TMentalMood;
   I: Integer;
@@ -379,6 +404,7 @@ begin
         TestEffects;
         TestControls;
         TestAnxietyDensity;
+        TestElectricCurrentMotion;
         if ParamCount>=3 then Benchmark;
       finally
         Table^.Func_Destroy(1,Video.UserData);
@@ -394,7 +420,8 @@ end;
 begin
   try
     Run;
-    Writeln('PASS: 24 moods, 48 patterns, timeline, alpha and controls.');
+    Writeln(Format('PASS: %d moods, %d patterns, timeline, alpha and controls.',
+      [Ord(High(TMentalMood))+1,(Ord(High(TMentalMood))+1)*MENTAL_PATTERN_COUNT]));
   except
     on E: Exception do
     begin

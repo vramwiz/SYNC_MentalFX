@@ -32,7 +32,7 @@ cmd /c 'call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat" && 
 
 ## 検査
 
-- 本番 AUF2 を Tests の検査 EXE からロードする。全24状態・48パターン、透過、フェード、短尺、シークの再現性、調整項目の反映を検査する。確認 PNG は Win64\Verification 以下へ書き出す。
+- 本番 AUF2 を Tests の検査 EXE からロードする。全25状態・50パターン、透過、フェード、短尺、シークの再現性、調整項目の反映を検査する。確認 PNG は Win64\Verification 以下へ書き出す。
 - MSBuild の成功、検査 EXE の結果、IDE と AviUtl2 上での確認はそれぞれ記録する。
 
 ## setup
@@ -53,3 +53,8 @@ cmd /c 'call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat" && 
 - 起動中のAviUtl2がAUF2を読み込み中だったため、DCC_ExeOutputをコマンドラインで指定して両構成を検査した。旧版を一時フォルダーへ移して新しいReleaseを配置した。稼働中のAviUtl2を再起動すると新しい版が読み込まれる。
 - Win64 Debug / Releaseは警告0、エラー0。本番AUF2の動作検査に合格し、両構成の72画像が一致した。前回の72画像との比較では調整対象の5種類だけが変化した。
 - 配置したRelease AUF2は1,713,152バイト。SHA-256は B8EE2C3EF16FE93AE5CD19AFC8A3D409EAE037BCD2CAECEE08DDAD7F0CD07F6E。
+
+## v1.0.1（2026-12-04）
+
+- 「電流が走る」を追加。パターン1は左から右、パターン2は右から左に青白い電流が横切る。既存24項目の登録値は維持した。
+- 配布ZIPに電流のプレビュー画像と、GPL-3.0-only のライセンス・著作権表示を収録。配布バッチはAUF2とカタログのバージョンを照合する。

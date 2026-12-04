@@ -7,10 +7,11 @@
 interface
 
 type
+  // 選択値はAviUtl2のプロジェクトに保存される。項目を追加するときは末尾へ置く。
   TMentalMood = (mmJoy, mmHappiness, mmRelief, mmFlutter, mmLonging, mmExcitement,
     mmAnger, mmSadness, mmDejection, mmAnxiety, mmFear, mmDespair, mmDisgust,
     mmSurprise, mmShock, mmConfusion, mmPerplexity, mmTension, mmPanic, mmResolve,
-    mmIntimidation, mmMadness, mmApathy, mmStunned);
+    mmIntimidation, mmMadness, mmApathy, mmStunned, mmElectricCurrent);
 
   TMentalSettings = record
     Mood: TMentalMood;
@@ -36,7 +37,7 @@ const
   MENTAL_NAMES: array[TMentalMood] of PWideChar = (
     '喜び', '幸福', '安心', 'ときめき', '憧れ', '興奮', '怒り', '悲しみ',
     '落胆', '不安', '恐怖', '絶望', '嫌悪', '驚き', '衝撃', '混乱',
-    '困惑', '緊張', '焦り', '決意', '威圧', '狂気', '無気力', '呆然');
+    '困惑', '緊張', '焦り', '決意', '威圧', '狂気', '無気力', '呆然', '電流が走る');
 
   MENTAL_PALETTES: array[TMentalMood] of TMentalPalette = (
     (Background:$FFCF66; Ink:$F4A523; Accent:$FFF9D8; Form:bfRadiant),
@@ -62,7 +63,8 @@ const
     (Background:$46253F; Ink:$160F29; Accent:$B46B97; Form:bfFloor),
     (Background:$8C355D; Ink:$140E26; Accent:$F9A491; Form:bfTunnel),
     (Background:$9497A0; Ink:$666878; Accent:$D5D6D9; Form:bfCanopy),
-    (Background:$779BB7; Ink:$4D83AC; Accent:$E8FBFF; Form:bfTunnel));
+    (Background:$779BB7; Ink:$4D83AC; Accent:$E8FBFF; Form:bfTunnel),
+    (Background:$0B2337; Ink:$28BFFF; Accent:$ECFFFF; Form:bfTunnel));
 
 implementation
 
